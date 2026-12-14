@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>{{ project.name }}</h1>
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
+</div>
+<p class="text-muted">{{ project.description }}</p>
+
+<hr>
+
+<div class="row">
+    <!-- Task List -->
+    <div class="col-md-7">
+        <h3 class="mb-3">Tasks</h3>
+        <ul class="list-group mb-4">
+            {% for task in tasks %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        {{ task.title }}
+                        <br>
+                        <small class="text-muted">Due: {{ task.due_date|default:"No date" }}</small>
+                    </div>
+                    <div>
+                        <span class="badge bg-{% if task.status == 'DONE' %}success{% else %}primary{% endif %} rounded-pill me-2">
+                            {{ task.get_status_display }}
+                        </span>
+                        
+                        {% if task.status != 'DONE' %}
+                            <!-- The Update Button -->
+                            <a href="{% url 'mark_task_done' task.pk %}" class="btn btn-sm btn-outline-success">
+                                Mark Done
+                            </a>
+                            <a href="{% url 'delete_task' task.pk %}" class="btn btn-sm btn-outline-danger">
+                                Delete
+                            </a>
+                        {% endif %}
+                    </div>
+                </li>
+            {% empty %}
+                <li class="list-group-item text-muted">No tasks yet. Add one using the form!</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- Add Task Form -->
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h4 class="card-title mb-3">Add a Task</h4>
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-primary w-100">Add Task</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
